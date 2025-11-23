@@ -32,6 +32,7 @@ tasks:
             echo "Open http://localhost:${PORT:-4823}/ in your browser"
           fi
         silent: true
+      - docker compose logs -f streamrip-nginx
     env:
       PORT: "4823"
       STREAM_ROOT: "./streams"
