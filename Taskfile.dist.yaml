@@ -1,0 +1,44 @@
+version: "3"
+
+tasks:
+  check:docker:
+    desc: Ensure docker is installed
+    internal: true
+    preconditions:
+      - sh: command -v docker
+        msg: "docker is not installed or not in PATH"
+      - sh: docker compose version >/dev/null 2>&1
+        msg: "docker compose is not available (Docker 20.10+ required)"
+    cmds:
+      - echo "docker OK"
+
+  up:
+    desc: Build and start nginx streaming server
+    deps:
+      - check:docker
+    cmds:
+      - docker compose up --build -d
+      - |
+        echo "Streaming server is running."
+        echo "Open your browser: http://localhost:${PORT:-4823}/"
+      - cmd: |
+          if command -v xdg-open >/dev/null 2>&1; then
+            xdg-open "http://localhost:${PORT:-4823}/"
+          elif command -v open >/dev/null 2>&1; then
+            open "http://localhost:${PORT:-4823}/"
+          elif command -v start >/dev/null 2>&1; then
+            start "http://localhost:${PORT:-4823}/"
+          else
+            echo "Open http://localhost:${PORT:-4823}/ in your browser"
+          fi
+        silent: true
+    env:
+      PORT: "4823"
+      STREAM_ROOT: "./streams"
+
+  down:
+    desc: Stop nginx streaming server
+    deps:
+      - check:docker
+    cmds:
+      - docker compose down

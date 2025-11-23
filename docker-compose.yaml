@@ -1,0 +1,7 @@
+services:
+  streamrip-nginx:
+    build: .
+    ports:
+      - "${PORT:-4823}:80"
+    volumes:
+      - ${STREAM_ROOT:-./streams}:/usr/share/nginx/html
